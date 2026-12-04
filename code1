@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VettedHeart — Real People, One-Off $20 Access</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                        },
+                        warm: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            800: '#292524',
+                            900: '#1c1917',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fafaf9;
+            color: #1c1917;
+            overflow-x: hidden;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for clean chat & feed */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Global Toast Notification Container (Replaces alert/confirm) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-warm-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('landing')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-shield-heart text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-xl tracking-tight text-warm-900">Vetted<span class="text-brand-600">Heart</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">100% Human Verified</span>
+                </div>
+            </div>
+
+            <!-- Right Navigation & Role Switcher -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Quick Demo Switcher so the owner can test any stage immediately -->
+                <div class="hidden md:flex items-center bg-warm-100 p-1 rounded-xl border border-warm-200 text-xs font-medium">
+                    <button onclick="navigateTo('landing')" id="nav-btn-landing" class="px-3 py-1.5 rounded-lg transition-all text-warm-800 hover:text-warm-900">1. Landing</button>
+                    <button onclick="navigateTo('onboarding')" id="nav-btn-onboarding" class="px-3 py-1.5 rounded-lg transition-all text-warm-800 hover:text-warm-900">2. Join & $20</button>
+                    <button onclick="navigateTo('app')" id="nav-btn-app" class="px-3 py-1.5 rounded-lg transition-all text-warm-800 hover:text-warm-900">3. Member App</button>
+                </div>
+
+                <!-- Admin Vetting Dashboard Toggle Button -->
+                <button onclick="toggleAdminView()" id="admin-toggle-btn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-warm-900 text-white hover:bg-warm-800 transition-all shadow-sm">
+                    <i class="fa-solid fa-user-shield text-amber-400"></i>
+                    <span>Admin Vetting</span>
+                    <span id="pending-badge" class="bg-brand-500 text-white text-xs font-bold px-1.5 py-0.2 rounded-full">3</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 flex flex-col">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: LANDING / VALUE PROPOSITION SCREEN -->
+        <!-- ========================================================= -->
+        <section id="view-landing" class="fade-in flex-1 flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto w-full">
+                <!-- Hero Card -->
+                <div class="bg-white rounded-3xl border border-warm-200 shadow-xl shadow-warm-200/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Left Pitch Column -->
+                    <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-6">
+                                <i class="fa-solid fa-ban text-amber-600"></i>
+                                <span>No Subscriptions • No Bots • No Paywalls</span>
+                            </div>
+                            <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-warm-900 leading-tight mb-4">
+                                Real people only. <br/>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-amber-500">One $20 donation</span> for life.
+                            </h1>
+                            <p class="text-warm-800/80 text-base sm:text-lg leading-relaxed mb-8">
+                                Tired of endless monthly fees and fake profiles? Every single member on VettedHeart is manually verified by a real human before entering. Contribute a single $20 one-off donation to support the community and unlock unlimited texting, voice calls, and video dates forever.
+                            </p>
+
+                            <!-- 3 Core Pillars -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                                <div class="p-4 rounded-2xl bg-warm-50 border border-warm-200/80">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5">
+                                        <i class="fa-solid fa-id-card"></i>
+                                    </div>
+                                    <h3 class="font-semibold text-sm text-warm-900">Manual ID Vetting</h3>
+                                    <p class="text-xs text-warm-800/70 mt-1">We review your selfie & ID to keep scammers out.</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-warm-50 border border-warm-200/80">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center mb-2.5">
+                                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                                    </div>
+                                    <h3 class="font-semibold text-sm text-warm-900">$20 Once. Ever.</h3>
+                                    <p class="text-xs text-warm-800/70 mt-1">Zero recurring charges or hidden tier upgrades.</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-warm-50 border border-warm-200/80">
+                                    <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center mb-2.5">
+                                        <i class="fa-solid fa-comments"></i>
+                                    </div>
+                                    <h3 class="font-semibold text-sm text-warm-900">Full Access</h3>
+                                    <p class="text-xs text-warm-800/70 mt-1">Text, voice notes, audio & video calls included.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <button onclick="navigateTo('onboarding')" class="px-6 py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-base shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+                                <span>Get Vetted & Join ($20 One-Off)</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="enterDemoAsVerified()" class="px-5 py-4 rounded-2xl bg-warm-100 hover:bg-warm-200 text-warm-900 font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play text-brand-600"></i>
+                                <span>Preview Member App</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Visual Trust Showcase -->
+                    <div class="lg:col-span-5 bg-gradient-to-br from-warm-900 via-warm-800 to-stone-900 p-6 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-brand-500/20 blur-2xl"></div>
+                        <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-amber-500/20 blur-2xl"></div>
+
+                        <div class="relative z-10">
+                            <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">How It Works</span>
+                            <h2 class="font-display font-bold text-2xl mt-1 mb-6">Simple, honest, human.</h2>
+
+                            <div class="space-y-5">
+                                <div class="flex gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold shrink-0">1</div>
+                                    <div>
+                                        <h4 class="font-semibold text-sm">Create Profile & Live Selfie Check</h4>
+                                        <p class="text-xs text-stone-300 mt-0.5">Snap a quick verification selfie holding up a peace sign or ID badge.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold shrink-0">2</div>
+                                    <div>
+                                        <h4 class="font-semibold text-sm">One-Off $20 Community Donation</h4>
+                                        <p class="text-xs text-stone-300 mt-0.5">Keeps bots away and funds manual safety reviews. Refunded if not approved.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">
+                                        <i class="fa-solid fa-check"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-sm text-emerald-300">Unlocked Forever</h4>
+                                        <p class="text-xs text-stone-300 mt-0.5">Receive your "Verified Real" badge and talk freely with everyone.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sample Verified Mini Card -->
+                        <div class="relative z-10 mt-8 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" onerror="this.src='https://placehold.co/150x150/e11d48/ffffff?text=Maya'" alt="Maya" class="w-12 h-12 rounded-xl object-cover border border-white/30">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-semibold text-sm truncate">Maya, 28</span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                        <i class="fa-solid fa-circle-check"></i> Verified Real
+                                    </span>
+                                </div>
+                                <p class="text-xs text-stone-300 truncate mt-0.5">"Love Sunday farmers markets & real conversations."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: USER ONBOARDING, VETTING & $20 DONATION FLOW -->
+        <!-- ========================================================= -->
+        <section id="view-onboarding" class="hidden fade-in flex-1 py-8 sm:py-12 px-4 sm:px-6">
+            <div class="max-w-2xl mx-auto">
+                <!-- Progress Indicator -->
+                <div class="mb-6 flex items-center justify-between text-xs font-semibold text-warm-800">
+                    <span id="step-label-1" class="text-brand-600">Step 1: Profile & Bio</span>
+                    <span class="text-warm-300">•</span>
+                    <span id="step-label-2" class="text-warm-400">Step 2: Human ID Vetting</span>
+                    <span class="text-warm-300">•</span>
+                    <span id="step-label-3" class="text-warm-400">Step 3: $20 One-Off Donation</span>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-warm-200 shadow-lg p-6 sm:p-8">
+                    <!-- STEP 1: Profile Details -->
+                    <div id="onboarding-step-1" class="space-y-5">
+                        <div>
+                            <h2 class="font-display font-bold text-2xl text-warm-900">Tell us about yourself</h2>
+                            <p class="text-sm text-warm-800/70 mt-1">Real names and authentic bios help build a high-trust community.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-warm-800 mb-1.5">First Name</label>
+                                <input type="text" id="ob-name" value="Alex" placeholder="e.g., Jordan" class="w-full px-4 py-3 rounded-xl border border-warm-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-warm-800 mb-1.5">Age</label>
+                                <input type="number" id="ob-age" value="29" min="18" max="99" class="w-full px-4 py-3 rounded-xl border border-warm-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-warm-800 mb-1.5">City / Location</label>
+                                <input type="text" id="ob-city" value="Sydney, NSW" placeholder="Your city" class="w-full px-4 py-3 rounded-xl border border-warm-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-warm-800 mb-1.5">Looking To Meet</label>
+                                <select id="ob-pref" class="w-full px-4 py-3 rounded-xl border border-warm-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm bg-white">
+                                    <option value="Everyone">Everyone</option>
+                                    <option value="Women" selected>Women</option>
+                                    <option value="Men">Men</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-warm-800 mb-1.5">Your Bio</label>
+                            <textarea id="ob-bio" rows="3" class="w-full px-4 py-3 rounded-xl border border-warm-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" placeholder="What makes you tick?">Coffee roaster on weekends, trail runner, and looking for genuine connection without the dating app games.</textarea>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button onclick="goToOnboardingStep(2)" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition-all flex items-center gap-2">
+                                <span>Continue to ID Verification</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Vetting Selfie & ID Simulation -->
+                    <div id="onboarding-step-2" class="hidden space-y-5">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-2">
+                                <i class="fa-solid fa-lock"></i> Private & Deleted After Review
+                            </span>
+                            <h2 class="font-display font-bold text-2xl text-warm-900">Quick Human Vetting Check</h2>
+                            <p class="text-sm text-warm-800/70 mt-1">Our founder manually checks every applicant so you never waste time talking to bots or catfish.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Selfie Upload Simulator -->
+                            <div onclick="simulateUpload('selfie')" id="upload-box-selfie" class="cursor-pointer border-2 border-dashed border-warm-300 hover:border-brand-500 rounded-2xl p-5 text-center transition-all bg-warm-50/60">
+                                <div id="selfie-status-icon" class="w-12 h-12 rounded-full bg-white shadow-sm border border-warm-200 flex items-center justify-center mx-auto mb-3 text-brand-600">
+                                    <i class="fa-solid fa-camera text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-sm text-warm-900" id="selfie-title">1. Live Pose Selfie</h4>
+                                <p class="text-xs text-warm-800/70 mt-1" id="selfie-desc">Tap to simulate snapping a live selfie</p>
+                            </div>
+
+                            <!-- ID Badge Upload Simulator -->
+                            <div onclick="simulateUpload('id')" id="upload-box-id" class="cursor-pointer border-2 border-dashed border-warm-300 hover:border-brand-500 rounded-2xl p-5 text-center transition-all bg-warm-50/60">
+                                <div id="id-status-icon" class="w-12 h-12 rounded-full bg-white shadow-sm border border-warm-200 flex items-center justify-center mx-auto mb-3 text-amber-600">
+                                    <i class="fa-solid fa-id-badge text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-sm text-warm-900" id="id-title">2. Photo ID Check</h4>
+                                <p class="text-xs text-warm-800/70 mt-1" id="id-desc">Tap to simulate uploading Driver's License / Passport</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5">
+                            <i class="fa-solid fa-shield-halved text-amber-600 mt-0.5"></i>
+                            <span>Your ID document is only viewed by the community moderator to confirm your age and identity, then immediately purged.</span>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between">
+                            <button onclick="goToOnboardingStep(1)" class="px-4 py-2.5 rounded-xl text-warm-700 hover:bg-warm-100 font-semibold text-sm">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                            </button>
+                            <button onclick="goToOnboardingStep(3)" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition-all flex items-center gap-2">
+                                <span>Proceed to $20 Donation</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: $20 One-Off Donation Gate -->
+                    <div id="onboarding-step-3" class="hidden space-y-5">
+                        <div>
+                            <h2 class="font-display font-bold text-2xl text-warm-900">One-Off $20 Community Donation</h2>
+                            <p class="text-sm text-warm-800/70 mt-1">No subscriptions. Pay once to unlock full messaging, voice, and video forever.</p>
+                        </div>
+
+                        <!-- Receipt Breakdown Card -->
+                        <div class="rounded-2xl bg-warm-50 border border-warm-200 p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-warm-900">Lifetime Vetted Access</span>
+                                <span class="font-display font-extrabold text-2xl text-warm-900">$20.00</span>
+                            </div>
+                            <hr class="border-warm-200">
+                            <ul class="space-y-2 text-xs text-warm-800">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Unlimited direct text messaging</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Unrestricted voice & video calling</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Manual human verification badge</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 100% refunded automatically if your vetting isn't approved</li>
+                            </ul>
+                        </div>
+
+                        <!-- Simulated Card Input -->
+                        <div class="space-y-3">
+                            <label class="block text-xs font-semibold text-warm-800">Simulated Payment Method</label>
+                            <div class="flex items-center justify-between px-4 py-3 rounded-xl border border-warm-200 bg-white">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-brands fa-cc-visa text-2xl text-blue-700"></i>
+                                    <div>
+                                        <p class="text-sm font-semibold text-warm-900">•••• •••• •••• 4242</p>
+                                        <p class="text-[11px] text-warm-500">One-time charge • $0.00/month thereafter</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">Ready</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="goToOnboardingStep(2)" class="w-full sm:w-auto px-4 py-3 rounded-xl text-warm-700 hover:bg-warm-100 font-semibold text-sm">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                            </button>
+                            <button onclick="submitApplicationAndPay()" id="pay-submit-btn" class="w-full sm:w-auto flex-1 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>Donate $20 & Submit for Vetting</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: Pending Vetting Queue Confirmation -->
+                    <div id="onboarding-step-4" class="hidden text-center py-6 space-y-5">
+                        <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">$20 Donation Received</span>
+                            <h2 class="font-display font-bold text-2xl text-warm-900 mt-3">You're in the Vetting Queue!</h2>
+                            <p class="text-sm text-warm-800/75 max-w-md mx-auto mt-2">
+                                Your selfie, ID badge, and $20 donation have been submitted. As the app owner, you can now switch to the <strong>Admin Vetting</strong> tab at the top right to approve your own submission!
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                            <button onclick="toggleAdminView(true)" class="px-6 py-3 rounded-xl bg-warm-900 hover:bg-warm-800 text-white font-semibold text-sm shadow-md flex items-center gap-2">
+                                <i class="fa-solid fa-user-shield text-amber-400"></i>
+                                <span>Open Admin Vetting Dashboard</span>
+                            </button>
+                            <button onclick="enterDemoAsVerified()" class="px-5 py-3 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-800 font-semibold text-sm">
+                                Fast-Track Approve & Enter App
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: MAIN MEMBER APP (DISCOVER & UNRESTRICTED CHAT) -->
+        <!-- ========================================================= -->
+        <section id="view-app" class="hidden fade-in flex-1 flex flex-col max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
+            
+            <!-- Member Status Banner & Sub-Tabs -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-warm-200 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-circle-check text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-warm-900" id="active-user-greeting">Welcome, Alex</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Verified • $20 Lifetime Unlocked</span>
+                        </div>
+                        <p class="text-xs text-warm-800/70">All messaging, voice, and video features are 100% unlocked.</p>
+                    </div>
+                </div>
+
+                <!-- App Navigation Tabs -->
+                <div class="flex items-center bg-warm-100 p-1 rounded-xl border border-warm-200 self-start sm:self-auto">
+                    <button onclick="switchAppTab('discover')" id="tab-btn-discover" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-warm-900 shadow-sm transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-brand-600"></i>
+                        <span>Discover</span>
+                    </button>
+                    <button onclick="switchAppTab('messages')" id="tab-btn-messages" class="px-4 py-2 rounded-lg text-sm font-semibold text-warm-700 hover:text-warm-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-message text-brand-600"></i>
+                        <span>Messages</span>
+                        <span id="unread-msg-badge" class="bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">2</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB A: DISCOVER VETTED PROFILES -->
+            <div id="app-tab-discover" class="flex-1">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-xl text-warm-900">Vetted Members Near You</h2>
+                    <span class="text-xs text-warm-600 font-medium"><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Every profile manually ID-checked</span>
+                </div>
+
+                <div id="discover-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Profile cards rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: UNRESTRICTED MESSAGES & VOICE/VIDEO TALK -->
+            <div id="app-tab-messages" class="hidden flex-1 bg-white rounded-3xl border border-warm-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+                <!-- Left Conversation List -->
+                <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-warm-200 flex flex-col">
+                    <div class="p-4 border-b border-warm-200 bg-warm-50/50">
+                        <h3 class="font-display font-bold text-base text-warm-900">Direct Conversations</h3>
+                        <p class="text-xs text-warm-600">Unlimited texting & calls unlocked</p>
+                    </div>
+                    <div id="chat-threads-list" class="divide-y divide-warm-100 overflow-y-auto max-h-60 md:max-h-none flex-1">
+                        <!-- Threads populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Active Chat Window -->
+                <div class="md:col-span-8 flex flex-col bg-warm-50/30">
+                    <!-- Chat Header with Voice & Video Call Triggers -->
+                    <div id="active-chat-header" class="p-4 bg-white border-b border-warm-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img id="chat-partner-avatar" src="" alt="" class="w-10 h-10 rounded-full object-cover border border-warm-200">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 id="chat-partner-name" class="font-bold text-sm text-warm-900">Select a match</h4>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Verified Real</span>
+                                </div>
+                                <p id="chat-partner-status" class="text-xs text-emerald-600">Online now • Free to talk</p>
+                            </div>
+                        </div>
+
+                        <!-- Voice & Video Call Action Buttons -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="startSimulatedCall('Voice')" title="Start Voice Call" class="w-10 h-10 rounded-xl bg-warm-100 hover:bg-emerald-100 text-warm-800 hover:text-emerald-700 transition-all flex items-center justify-center">
+                                <i class="fa-solid fa-phone"></i>
+                            </button>
+                            <button onclick="startSimulatedCall('Video')" title="Start Video Date" class="px-3.5 h-10 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-video"></i>
+                                <span class="hidden sm:inline">Video Talk</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages Feed -->
+                    <div id="chat-messages-box" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3 max-h-[360px]">
+                        <!-- Messages populated by JS -->
+                    </div>
+
+                    <!-- Chat Input Box -->
+                    <form onsubmit="sendChatMessage(event)" class="p-3 sm:p-4 bg-white border-t border-warm-200 flex items-center gap-2">
+                        <button type="button" onclick="sendSimulatedVoiceNote()" title="Send Voice Note" class="w-10 h-10 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-700 flex items-center justify-center shrink-0 transition-all">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <input type="text" id="chat-input" placeholder="Write a message (no paywalls, unlimited)..." class="flex-1 px-4 py-2.5 rounded-xl bg-warm-100 focus:bg-white border border-transparent focus:border-brand-500 focus:outline-none text-sm">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition-all flex items-center gap-1.5 shrink-0">
+                            <span>Send</span>
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: ADMIN VETTING & $20 DONATION DASHBOARD -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden fade-in flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-warm-900 text-amber-400 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-crown"></i> Founder / Moderator Console
+                    </div>
+                    <h1 class="font-display font-bold text-2xl sm:text-3xl text-warm-900">Manual Vetting & Donation Queue</h1>
+                    <p class="text-sm text-warm-800/70">Verify applicant selfies against their IDs before granting lifetime access.</p>
+                </div>
+                <button onclick="toggleAdminView(false)" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white border border-warm-200 hover:bg-warm-100 text-warm-900 font-semibold text-sm shadow-sm">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Exit Admin View
+                </button>
+            </div>
+
+            <!-- Owner Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-2xl border border-warm-200 shadow-sm">
+                    <span class="text-xs font-semibold text-warm-600 uppercase tracking-wider">Pending Vetting</span>
+                    <div class="flex items-baseline justify-between mt-2">
+                        <span id="stat-pending-count" class="font-display font-extrabold text-3xl text-amber-600">3</span>
+                        <span class="text-xs text-warm-500">Awaiting your review</span>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-warm-200 shadow-sm">
+                    <span class="text-xs font-semibold text-warm-600 uppercase tracking-wider">Approved Real Members</span>
+                    <div class="flex items-baseline justify-between mt-2">
+                        <span id="stat-approved-count" class="font-display font-extrabold text-3xl text-emerald-600">142</span>
+                        <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">100% Human</span>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-warm-200 shadow-sm">
+                    <span class="text-xs font-semibold text-warm-600 uppercase tracking-wider">One-Off $20 Donations</span>
+                    <div class="flex items-baseline justify-between mt-2">
+                        <span id="stat-donations-total" class="font-display font-extrabold text-3xl text-warm-900">$2,840</span>
+                        <span class="text-xs text-warm-500">$20 × Verified Users</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Applicants List -->
+            <div class="bg-white rounded-3xl border border-warm-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-warm-200 bg-warm-50/70 flex items-center justify-between">
+                    <h2 class="font-display font-bold text-lg text-warm-900">Applicants Awaiting ID & Selfie Approval</h2>
+                    <span class="text-xs text-warm-600">Rejecting automatically refunds the $20 hold</span>
+                </div>
+                <div id="admin-queue-list" class="divide-y divide-warm-200">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SIMULATED VOICE / VIDEO CALL MODAL -->
+    <!-- ========================================================= -->
+    <div id="call-modal" class="hidden fixed inset-0 z-50 bg-warm-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-warm-900 border border-white/15 rounded-3xl max-w-md w-full p-6 text-center text-white shadow-2xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-600/20 to-transparent pointer-events-none"></div>
+            <div class="relative z-10">
+                <span id="call-type-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold mb-6">
+                    <i class="fa-solid fa-video"></i> Encrypted Video Date • Included in $20 Access
+                </span>
+
+                <div class="relative w-28 h-28 mx-auto mb-4">
+                    <img id="call-modal-avatar" src="" alt="" class="w-28 h-28 rounded-full object-cover border-4 border-emerald-400/50 shadow-lg">
+                    <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-warm-900 animate-ping"></span>
+                </div>
+
+                <h3 id="call-modal-name" class="font-display font-bold text-2xl">Maya, 28</h3>
+                <p id="call-modal-timer" class="text-sm text-emerald-300 font-mono mt-1">Connecting live...</p>
+
+                <div class="mt-8 flex items-center justify-center gap-4">
+                    <button onclick="toggleMuteCall()" id="call-mute-btn" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <button onclick="endSimulatedCall()" class="px-6 py-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-phone-slash"></i>
+                        <span>End Call</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // APPLICATION STATE & MOCK DATA
+        // =========================================================================
+        const state = {
+            currentView: 'landing', // 'landing' | 'onboarding' | 'app' | 'admin'
+            previousViewBeforeAdmin: 'landing',
+            onboardingStep: 1,
+            uploads: { selfie: false, id: false },
+            currentUser: {
+                name: 'Alex',
+                age: 29,
+                city: 'Sydney, NSW',
+                bio: 'Coffee roaster on weekends, trail runner, and looking for genuine connection without the dating app games.',
+                isVerified: false,
+                donated: false
+            },
+            approvedCount: 142,
+            donationsTotal: 2840,
+            // Pre-vetted profiles in Discover
+            profiles: [
+                {
+                    id: 1,
+                    name: 'Maya',
+                    age: 28,
+                    city: 'Surry Hills, NSW',
+                    job: 'Architect',
+                    bio: 'Sunday farmers markets, pottery classes, and spontaneous coastal road trips. Glad to be off the subscription apps!',
+                    interests: ['Architecture', 'Trail Running', 'Vinyl'],
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+                    verifiedDate: 'Vetted Oct 2026',
+                    liked: true
+                },
+                {
+                    id: 2,
+                    name: 'Liam',
+                    age: 31,
+                    city: 'Newtown, NSW',
+                    job: 'Marine Biologist',
+                    bio: 'Spending half my week underwater and the other half cooking Thai food. Looking for someone kind, curious, and real.',
+                    interests: ['Scuba Diving', 'Cooking', 'Live Music'],
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+                    verifiedDate: 'Vetted Nov 2026',
+                    liked: false
+                },
+                {
+                    id: 3,
+                    name: 'Chloe',
+                    age: 27,
+                    city: 'Bondi, NSW',
+                    job: 'Book Editor',
+                    bio: 'Early morning ocean swims followed by overpriced croissants. Here for meaningful conversations and real dates.',
+                    interests: ['Ocean Swims', 'Indie Cinema', 'Reading'],
+                    avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
+                    verifiedDate: 'Vetted Nov 2026',
+                    liked: true
+                },
+                {
+                    id: 4,
+                    name: 'Noah',
+                    age: 33,
+                    city: 'Manly, NSW',
+                    job: 'Industrial Designer',
+                    bio: 'Building furniture by day, learning acoustic guitar by night. Love that everyone here actually passed a real human check.',
+                    interests: ['Woodworking', 'Surfing', 'Espresso'],
+                    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+                    verifiedDate: 'Vetted Dec 2026',
+                    liked: false
+                }
+            ],
+            // Pending applicants in Admin Vetting Dashboard
+            pendingApplicants: [
+                {
+                    id: 101,
+                    name: 'Elena',
+                    age: 26,
+                    city: 'Paddington, NSW',
+                    bio: 'Pediatric nurse who loves hiking Blue Mountains and board game nights.',
+                    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+                    selfieMatchScore: '99% Face Match',
+                    idType: 'NSW Driver Licence',
+                    donationStatus: '$20.00 Paid (Held)',
+                    submittedAt: '12 mins ago',
+                    isCurrentUser: false
+                },
+                {
+                    id: 102,
+                    name: 'Marcus',
+                    age: 30,
+                    city: 'Parramatta, NSW',
+                    bio: 'Civil engineer, amateur pizza chef, and dog dad to a golden retriever.',
+                    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+                    selfieMatchScore: '98% Face Match',
+                    idType: 'Australian Passport',
+                    donationStatus: '$20.00 Paid (Held)',
+                    submittedAt: '38 mins ago',
+                    isCurrentUser: false
+                },
+                {
+                    id: 103,
+                    name: 'Sienna',
+                    age: 29,
+                    city: 'Glebe, NSW',
+                    bio: 'Botanical illustrator & weekend camper. No bots, just real humans!',
+                    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80',
+                    selfieMatchScore: '97% Face Match',
+                    idType: 'NSW Photo Card',
+                    donationStatus: '$20.00 Paid (Held)',
+                    submittedAt: '1 hour ago',
+                    isCurrentUser: false
+                }
+            ],
+            // Active Conversations
+            activeChatId: 1,
+            chats: {
+                1: [
+                    { sender: 'them', text: 'Hey! So refreshing being on an app where you know the other person is actually real.', time: '9:14 AM' },
+                    { sender: 'me', text: 'Right? One $20 donation and zero paywalls to actually have a conversation.', time: '9:16 AM' },
+                    { sender: 'them', text: 'Totally! Want to hop on a quick 5-minute video chat later or grab coffee this weekend?', time: '9:18 AM' }
+                ],
+                3: [
+                    { sender: 'them', text: 'Hi there! Loved your bio—what is your go-to coffee brew method?', time: 'Yesterday' }
+                ]
+            }
+        };
+
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let isMuted = false;
+
+        // =========================================================================
+        // NAVIGATION & VIEW MANAGEMENT
+        // =========================================================================
+        function navigateTo(viewName) {
+            state.currentView = viewName;
+            const views = ['landing', 'onboarding', 'app', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== viewName);
+            });
+
+            // Highlight top nav pills
+            ['landing', 'onboarding', 'app'].forEach(btnKey => {
+                const btn = document.getElementById(`nav-btn-${btnKey}`);
+                if (btn) {
+                    if (btnKey === viewName) {
+                        btn.classList.add('bg-white', 'shadow-sm', 'text-brand-600', 'font-bold');
+                    } else {
+                        btn.classList.remove('bg-white', 'shadow-sm', 'text-brand-600', 'font-bold');
+                    }
+                }
+            });
+
+            if (viewName === 'app') {
+                document.getElementById('active-user-greeting').textContent = `Welcome, ${state.currentUser.name}`;
+                renderDiscoverProfiles();
+                renderChatThreads();
+                renderActiveChat();
+            } else if (viewName === 'admin') {
+                renderAdminDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleAdminView(forceOpen) {
+            if (forceOpen === true || state.currentView !== 'admin') {
+                if (state.currentView !== 'admin') {
+                    state.previousViewBeforeAdmin = state.currentView;
+                }
+                navigateTo('admin');
+            } else {
+                navigateTo(state.previousViewBeforeAdmin || 'landing');
+            }
+        }
+
+        function enterDemoAsVerified() {
+            state.currentUser.isVerified = true;
+            state.currentUser.donated = true;
+            showToast('Entered Member App with Verified Real badge & $20 lifetime access.', 'success');
+            navigateTo('app');
+        }
+
+        // =========================================================================
+        // ONBOARDING, SELFIE/ID VETTING & $20 DONATION FLOW
+        // =========================================================================
+        function goToOnboardingStep(step) {
+            if (step === 2) {
+                const nameVal = document.getElementById('ob-name').value.trim();
+                const ageVal = parseInt(document.getElementById('ob-age').value, 10);
+                if (!nameVal || isNaN(ageVal) || ageVal < 18) {
+                    showToast('Please enter your first name and confirm you are 18+.', 'error');
+                    return;
+                }
+                state.currentUser.name = nameVal;
+                state.currentUser.age = ageVal;
+                state.currentUser.city = document.getElementById('ob-city').value.trim() || 'Sydney, NSW';
+                state.currentUser.bio = document.getElementById('ob-bio').value.trim();
+            }
+
+            if (step === 3 && (!state.uploads.selfie || !state.uploads.id)) {
+                showToast('Please complete both the Live Pose Selfie and Photo ID check first.', 'error');
+                return;
+            }
+
+            state.onboardingStep = step;
+            [1, 2, 3, 4].forEach(s => {
+                document.getElementById(`onboarding-step-${s}`).classList.toggle('hidden', s !== step);
+                const label = document.getElementById(`step-label-${s}`);
+                if (label) {
+                    label.className = s <= step ? 'text-brand-600 font-bold' : 'text-warm-400';
+                }
+            });
+        }
+
+        function simulateUpload(type) {
+            state.uploads[type] = true;
+            if (type === 'selfie') {
+                const box = document.getElementById('upload-box-selfie');
+                box.classList.remove('border-warm-300', 'bg-warm-50/60');
+                box.classList.add('border-emerald-500', 'bg-emerald-50/60');
+                document.getElementById('selfie-status-icon').innerHTML = '<i class="fa-solid fa-check text-emerald-600 text-xl"></i>';
+                document.getElementById('selfie-title').textContent = 'Selfie Captured ✓';
+                document.getElementById('selfie-desc').textContent = 'Live pose verified & ready for moderator';
+                showToast('Live verification selfie captured!', 'success');
+            } else {
+                const box = document.getElementById('upload-box-id');
+                box.classList.remove('border-warm-300', 'bg-warm-50/60');
+                box.classList.add('border-emerald-500', 'bg-emerald-50/60');
+                document.getElementById('id-status-icon').innerHTML = '<i class="fa-solid fa-check text-emerald-600 text-xl"></i>';
+                document.getElementById('id-title').textContent = 'Photo ID Uploaded ✓';
+                document.getElementById('id-desc').textContent = 'Encrypted ID ready for age & face check';
+                showToast('Photo ID securely attached for human review.', 'success');
+            }
+        }
+
+        function submitApplicationAndPay() {
+            const btn = document.getElementById('pay-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Processing $20 One-Off Donation...</span>';
+
+            setTimeout(() => {
+                state.currentUser.donated = true;
+                // Add the user into the Admin Vetting Queue so the owner can review them
+                const existingIdx = state.pendingApplicants.findIndex(a => a.isCurrentUser);
+                if (existingIdx === -1) {
+                    state.pendingApplicants.unshift({
+                        id: 999,
+                        name: state.currentUser.name,
+                        age: state.currentUser.age,
+                        city: state.currentUser.city,
+                        bio: state.currentUser.bio,
+                        avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=300&q=80',
+                        selfieMatchScore: '100% Live Pose Match',
+                        idType: 'Government Photo ID',
+                        donationStatus: '$20.00 Paid (Held)',
+                        submittedAt: 'Just now',
+                        isCurrentUser: true
+                    });
+                }
+                updatePendingBadge();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Donate $20 & Submit for Vetting</span>';
+                goToOnboardingStep(4);
+                showToast('$20 donation received! Your profile is now in the Admin Vetting queue.', 'success');
+            }, 800);
+        }
+
+        // =========================================================================
+        // MEMBER APP: DISCOVER & UNRESTRICTED MESSAGING / CALLS
+        // =========================================================================
+        function switchAppTab(tab) {
+            const isDiscover = tab === 'discover';
+            document.getElementById('app-tab-discover').classList.toggle('hidden', !isDiscover);
+            document.getElementById('app-tab-messages').classList.toggle('hidden', isDiscover);
+
+            const btnDiscover = document.getElementById('tab-btn-discover');
+            const btnMessages = document.getElementById('tab-btn-messages');
+
+            if (isDiscover) {
+                btnDiscover.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-warm-900 shadow-sm transition-all flex items-center gap-2';
+                btnMessages.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-warm-700 hover:text-warm-900 transition-all flex items-center gap-2';
+            } else {
+                btnMessages.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-warm-900 shadow-sm transition-all flex items-center gap-2';
+                btnDiscover.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-warm-700 hover:text-warm-900 transition-all flex items-center gap-2';
+                renderChatThreads();
+                renderActiveChat();
+            }
+        }
+
+        function renderDiscoverProfiles() {
+            const grid = document.getElementById('discover-grid');
+            grid.innerHTML = state.profiles.map(p => `
+                <div class="bg-white rounded-3xl border border-warm-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-all">
+                    <div class="relative h-72 bg-warm-200">
+                        <img src="${p.avatar}" onerror="this.src='https://placehold.co/600x600/e11d48/ffffff?text=${p.name}'" alt="${p.name}" class="w-full h-full object-cover">
+                        <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warm-900/80 backdrop-blur-md text-emerald-300 text-xs font-bold border border-white/15">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Verified Real</span>
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
+                            <h3 class="font-display font-bold text-xl">${p.name}, ${p.age}</h3>
+                            <p class="text-xs text-stone-200"><i class="fa-solid fa-briefcase mr-1"></i>${p.job} • ${p.city}</p>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <p class="text-sm text-warm-800 leading-relaxed">${p.bio}</p>
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                ${p.interests.map(tag => `<span class="px-2.5 py-1 rounded-lg bg-warm-100 text-warm-800 text-xs font-medium">${tag}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="pt-2 flex items-center gap-2">
+                            <button onclick="toggleLikeProfile(${p.id})" class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-1.5 ${p.liked ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-warm-100 hover:bg-warm-200 text-warm-800'}">
+                                <i class="fa-${p.liked ? 'solid' : 'regular'} fa-heart text-brand-600"></i>
+                                <span>${p.liked ? 'Matched' : 'Connect'}</span>
+                            </button>
+                            <button onclick="openDirectChat(${p.id})" class="flex-1 py-2.5 px-3 rounded-xl bg-warm-900 hover:bg-warm-800 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-comment-dots text-amber-400"></i>
+                                <span>Message Free</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleLikeProfile(id) {
+            const prof = state.profiles.find(p => p.id === id);
+            if (!prof) return;
+            prof.liked = !prof.liked;
+            if (prof.liked) {
+                if (!state.chats[id]) {
+                    state.chats[id] = [
+                        { sender: 'them', text: `Hey ${state.currentUser.name}! Thanks for connecting—great to meet another verified human!`, time: 'Just now' }
+                    ];
+                }
+                showToast(`You matched with ${prof.name}! Direct messaging & calls are unlocked.`, 'success');
+            }
+            renderDiscoverProfiles();
+        }
+
+        function openDirectChat(id) {
+            const prof = state.profiles.find(p => p.id === id);
+            if (!prof) return;
+            prof.liked = true;
+            if (!state.chats[id]) {
+                state.chats[id] = [
+                    { sender: 'them', text: `Hi ${state.currentUser.name}! Ready to chat or hop on a call whenever you like.`, time: 'Just now' }
+                ];
+            }
+            state.activeChatId = id;
+            switchAppTab('messages');
+        }
+
+        function renderChatThreads() {
+            const list = document.getElementById('chat-threads-list');
+            const threadIds = Object.keys(state.chats).map(Number);
+
+            list.innerHTML = threadIds.map(id => {
+                const prof = state.profiles.find(p => p.id === id);
+                if (!prof) return '';
+                const msgs = state.chats[id];
+                const lastMsg = msgs[msgs.length - 1];
+                const isActive = state.activeChatId === id;
+
+                return `
+                    <div onclick="selectChatThread(${id})" class="p-3.5 cursor-pointer transition-all flex items-center gap-3 ${isActive ? 'bg-brand-50/70 border-l-4 border-brand-600' : 'hover:bg-warm-50'}">
+                        <img src="${prof.avatar}" onerror="this.src='https://placehold.co/100x100/e11d48/ffffff?text=${prof.name}'" class="w-11 h-11 rounded-full object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-warm-900 truncate">${prof.name}, ${prof.age}</span>
+                                <span class="text-[10px] text-warm-500">${lastMsg ? lastMsg.time : ''}</span>
+                            </div>
+                            <p class="text-xs text-warm-600 truncate mt-0.5">${lastMsg ? lastMsg.text : 'Say hello!'}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectChatThread(id) {
+            state.activeChatId = id;
+            renderChatThreads();
+            renderActiveChat();
+        }
+
+        function renderActiveChat() {
+            const prof = state.profiles.find(p => p.id === state.activeChatId);
+            if (!prof) return;
+
+            document.getElementById('chat-partner-avatar').src = prof.avatar;
+            document.getElementById('chat-partner-name').textContent = `${prof.name}, ${prof.age}`;
+
+            const msgs = state.chats[state.activeChatId] || [];
+            const box = document.getElementById('chat-messages-box');
+            box.innerHTML = msgs.map(m => {
+                const isMe = m.sender === 'me';
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm ${isMe ? 'bg-brand-600 text-white rounded-br-sm' : 'bg-white border border-warm-200 text-warm-900 rounded-bl-sm shadow-sm'}">
+                            ${m.text}
+                        </div>
+                        <span class="text-[10px] text-warm-400 mt-1 px-1">${m.time}</span>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (!state.chats[state.activeChatId]) state.chats[state.activeChatId] = [];
+            state.chats[state.activeChatId].push({ sender: 'me', text, time: 'Just now' });
+            input.value = '';
+            renderActiveChat();
+            renderChatThreads();
+
+            // Simulated authentic human reply
+            const partner = state.profiles.find(p => p.id === state.activeChatId);
+            setTimeout(() => {
+                state.chats[state.activeChatId].push({
+                    sender: 'them',
+                    text: `That sounds awesome! Free to talk on voice or video tonight if you're around 😊`,
+                    time: 'Just now'
+                });
+                renderActiveChat();
+                renderChatThreads();
+            }, 1100);
+        }
+
+        function sendSimulatedVoiceNote() {
+            if (!state.chats[state.activeChatId]) state.chats[state.activeChatId] = [];
+            state.chats[state.activeChatId].push({
+                sender: 'me',
+                text: '🎤 Voice Note (0:14) — "Hey! Great matching with you on VettedHeart."',
+                time: 'Just now'
+            });
+            renderActiveChat();
+            renderChatThreads();
+            showToast('Voice note sent!', 'success');
+        }
+
+        // =========================================================================
+        // SIMULATED VOICE & VIDEO CALLS
+        // =========================================================================
+        function startSimulatedCall(type) {
+            const prof = state.profiles.find(p => p.id === state.activeChatId);
+            if (!prof) return;
+
+            document.getElementById('call-type-badge').innerHTML = `<i class="fa-solid fa-${type === 'Video' ? 'video' : 'phone'}"></i> ${type} Talk • Included in $20 Access`;
+            document.getElementById('call-modal-avatar').src = prof.avatar;
+            document.getElementById('call-modal-name').textContent = `${prof.name}, ${prof.age}`;
+            document.getElementById('call-modal-timer').textContent = 'Ringing...';
+            document.getElementById('call-modal').classList.remove('hidden');
+
+            callSeconds = 0;
+            clearInterval(callTimerInterval);
+            setTimeout(() => {
+                callTimerInterval = setInterval(() => {
+                    callSeconds++;
+                    const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                    const secs = String(callSeconds % 60).padStart(2, '0');
+                    document.getElementById('call-modal-timer').textContent = `Connected • ${mins}:${secs}`;
+                }, 1000);
+            }, 1200);
+        }
+
+        function toggleMuteCall() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('call-mute-btn');
+            btn.innerHTML = isMuted ? '<i class="fa-solid fa-microphone-slash text-brand-400"></i>' : '<i class="fa-solid fa-microphone"></i>';
+            showToast(isMuted ? 'Microphone muted' : 'Microphone unmuted', 'info');
+        }
+
+        function endSimulatedCall() {
+            clearInterval(callTimerInterval);
+            document.getElementById('call-modal').classList.add('hidden');
+            showToast('Call ended. Zero per-minute fees!', 'info');
+        }
+
+        // =========================================================================
+        // ADMIN VETTING & DONATION DASHBOARD LOGIC
+        // =========================================================================
+        function updatePendingBadge() {
+            const count = state.pendingApplicants.length;
+            const badge = document.getElementById('pending-badge');
+            const statPending = document.getElementById('stat-pending-count');
+            if (badge) badge.textContent = count;
+            if (statPending) statPending.textContent = count;
+            document.getElementById('stat-approved-count').textContent = state.approvedCount;
+            document.getElementById('stat-donations-total').textContent = `$${state.donationsTotal.toLocaleString()}`;
+        }
+
+        function renderAdminDashboard() {
+            updatePendingBadge();
+            const list = document.getElementById('admin-queue-list');
+
+            if (state.pendingApplicants.length === 0) {
+                list.innerHTML = `
+                    <div class="p-10 text-center text-warm-600">
+                        <i class="fa-solid fa-circle-check text-3xl text-emerald-500 mb-2"></i>
+                        <p class="font-semibold text-warm-900">All caught up!</p>
+                        <p class="text-xs mt-1">Every applicant in the queue has been manually reviewed.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.pendingApplicants.map(app => `
+                <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 hover:bg-warm-50/60 transition-all">
+                    <div class="flex items-start gap-4">
+                        <img src="${app.avatar}" onerror="this.src='https://placehold.co/150x150/e11d48/ffffff?text=${app.name}'" alt="${app.name}" class="w-16 h-16 rounded-2xl object-cover border border-warm-200 shrink-0">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-display font-bold text-lg text-warm-900">${app.name}, ${app.age}</h3>
+                                <span class="text-xs text-warm-500">• ${app.city}</span>
+                                ${app.isCurrentUser ? '<span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">Your Submission</span>' : ''}
+                            </div>
+                            <p class="text-xs text-warm-700 mt-1 max-w-xl">${app.bio}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] font-semibold">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i class="fa-solid fa-face-smile mr-1"></i>${app.selfieMatchScore}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                                    <i class="fa-solid fa-id-card mr-1"></i>${app.idType}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                                    <i class="fa-solid fa-dollar-sign mr-0.5"></i>${app.donationStatus}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 self-end lg:self-center shrink-0">
+                        <button onclick="handleVettingDecision(${app.id}, false)" class="px-4 py-2.5 rounded-xl border border-warm-300 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-warm-700 font-semibold text-xs transition-all">
+                            Reject & Refund $20
+                        </button>
+                        <button onclick="handleVettingDecision(${app.id}, true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Approve Real Person</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleVettingDecision(applicantId, isApproved) {
+            const idx = state.pendingApplicants.findIndex(a => a.id === applicantId);
+            if (idx === -1) return;
+            const applicant = state.pendingApplicants[idx];
+            state.pendingApplicants.splice(idx, 1);
+
+            if (isApproved) {
+                state.approvedCount += 1;
+                state.donationsTotal += 20;
+
+                if (applicant.isCurrentUser) {
+                    state.currentUser.isVerified = true;
+                    showToast(`Approved ${applicant.name}! Your account now has full lifetime access.`, 'success');
+                } else {
+                    // Add newly approved member to the live Discover feed
+                    state.profiles.unshift({
+                        id: applicant.id,
+                        name: applicant.name,
+                        age: applicant.age,
+                        city: applicant.city,
+                        job: 'Verified Member',
+                        bio: applicant.bio,
+                        interests: ['Verified Real', 'New Member'],
+                        avatar: applicant.avatar,
+                        verifiedDate: 'Vetted Just Now',
+                        liked: false
+                    });
+                    showToast(`Verified ${applicant.name}! $20 donation settled & profile is now live.`, 'success');
+                }
+            } else {
+                showToast(`Rejected ${applicant.name}. Their $20 donation hold has been automatically refunded.`, 'info');
+            }
+
+            renderAdminDashboard();
+            if (applicant.isCurrentUser && isApproved) {
+                setTimeout(() => navigateTo('app'), 900);
+            }
+        }
+
+        // =========================================================================
+        // CUSTOM NON-BLOCKING TOAST NOTIFICATIONS
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-warm-900 text-white border-emerald-500/40',
+                error: 'bg-red-900 text-white border-red-400/40',
+                info: 'bg-warm-900 text-white border-amber-400/40'
+            };
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-red-400"></i>',
+                info: '<i class="fa-solid fa-circle-info text-amber-400"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Initialize initial badge counts
+        updatePendingBadge();
+    </script>
+</body>
+</html>
